@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ACLC Attendance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+            background-color: #fafafa;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+        }
+
+        .video-container {
+            border: 6px solid purple;
+            border-radius: 12px;
+            padding: 5px;
+        }
+
+        #attendance-table {
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        #attendance-table th, #attendance-table td {
+            border: 1px solid black;
+            padding: 8px 12px;
+        }
+
+        #attendance-table th {
+            background-color: #f2f2f2;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>ACLC Attendance</h1>
+
+    <div class="main-container">
+        <div class="video-container">
+            <img src="{{ url_for('video_feed') }}" width="640" height="480">
+        </div>
+
+        <div>
+            <h2>Live Attendance Records</h2>
+            <table id="attendance-table">
+                <thead>
+                    <tr><th>Name</th><th>Time</th></tr>
+                </thead>
+                <tbody id="attendance-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadAttendance() {
+            const res = await fetch('/attendance');
+            const data = await res.json();
+            const tbody = document.getElementById('attendance-body');
+            tbody.innerHTML = '';
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                row.forEach(cell => {
+                    const td = document.createElement('td');
+                    td.textContent = cell;
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        setInterval(loadAttendance, 2000);
+        loadAttendance();
+    </script>
+</body>
+</html>
